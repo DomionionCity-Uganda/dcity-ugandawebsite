@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gallery - Dominion City Uganda</title>
+    <meta name="description" content="Photo gallery of Dominion City Uganda events, services, and community moments.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='heart' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%230b2a52;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%232563eb;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M50,85 C50,85 15,55 15,35 C15,25 25,15 35,15 C42,15 48,20 50,25 C52,20 58,15 65,15 C75,15 85,25 85,35 C85,55 50,85 50,85 Z' fill='url(%23heart)'/%3E%3Crect x='25' y='60' width='8' height='15' fill='white'/%3E%3Crect x='35' y='55' width='8' height='20' fill='white'/%3E%3Crect x='45' y='50' width='8' height='25' fill='white'/%3E%3Crect x='55' y='45' width='8' height='30' fill='white'/%3E%3Crect x='65' y='50' width='8' height='25' fill='white'/%3E%3Crect x='75' y='55' width='8' height='20' fill='white'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Page header hero */
+        .page-hero { 
+            background: linear-gradient(135deg, #f7fbff 0%, #e6f0ff 100%); 
+            padding: 5rem 0 3rem; 
+            border-bottom: 1px solid var(--gray-200);
+            position: relative;
+            overflow: hidden;
+        }
+        .page-hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="%23000" opacity="0.02"/><circle cx="75" cy="75" r="1" fill="%23000" opacity="0.02"/><circle cx="50" cy="10" r="0.5" fill="%23000" opacity="0.03"/><circle cx="10" cy="60" r="0.5" fill="%23000" opacity="0.03"/><circle cx="90" cy="40" r="0.5" fill="%23000" opacity="0.03"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            pointer-events: none;
+        }
+        .breadcrumbs { 
+            color: var(--gray-700); 
+            font-size: 0.95rem; 
+            margin-bottom: 0.8rem;
+            position: relative;
+            z-index: 1;
+        }
+        .breadcrumbs a { 
+            color: var(--blue-600); 
+            text-decoration: none; 
+            transition: color 0.3s ease;
+        }
+        .breadcrumbs a:hover { 
+            color: var(--blue-500); 
+            text-decoration: underline; 
+        }
+        .page-title { 
+            color: var(--blue-700); 
+            font-family: 'Poppins', 'Inter', system-ui, -apple-system, Segoe UI, Roboto, 'Helvetica Neue', Arial, sans-serif; 
+            font-weight: 800; 
+            letter-spacing: 0.3px;
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+        .page-hero p {
+            font-size: 1.1rem;
+            color: var(--gray-700);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Gallery controls */
+        .gallery-controls { 
+            display: flex; 
+            gap: 0.8rem; 
+            flex-wrap: wrap; 
+            margin: 2rem 0 3rem;
+            position: relative;
+            z-index: 1;
+        }
+        .gallery-controls .btn {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .gallery-controls .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        .gallery-controls .btn:hover::before {
+            left: 100%;
+        }
+        .gallery-controls .btn.active {
+            background: var(--blue-500);
+            color: var(--white);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+        }
+
+        /* Gallery grid */
+        .gallery-grid { 
+            display: grid; 
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        .gallery-item { 
+            position: relative; 
+            overflow: hidden; 
+            border-radius: 16px; 
+            background: var(--white); 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .gallery-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.1) 0%, rgba(37, 99, 235, 0.05) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1;
+        }
+        .gallery-item:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        .gallery-item:hover::before {
+            opacity: 1;
+        }
+        .gallery-thumb { 
+            width: 100%; 
+            aspect-ratio: 4/3; 
+            object-fit: cover; 
+            display: block;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .gallery-item:hover .gallery-thumb { 
+            transform: scale(1.1); 
+        }
+        .gallery-caption { 
+            position: absolute; 
+            left: 0; 
+            right: 0; 
+            bottom: 0; 
+            padding: 1rem 1.2rem; 
+            background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.8) 100%); 
+            color: white; 
+            font-weight: 600; 
+            font-size: 1rem;
+            z-index: 2;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+        .gallery-item:hover .gallery-caption {
+            transform: translateY(0);
+        }
+        
+        /* Gallery item overlay */
+        .gallery-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(37, 99, 235, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 3;
+        }
+        .gallery-item:hover .gallery-overlay {
+            opacity: 1;
+        }
+        .gallery-overlay i {
+            font-size: 2rem;
+            color: white;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Enhanced Lightbox */
+        .lightbox { 
+            position: fixed; 
+            inset: 0; 
+            background: rgba(0,0,0,0.95); 
+            display: none; 
+            align-items: center; 
+            justify-content: center; 
+            z-index: 2000;
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .lightbox.open { 
+            display: flex;
+            opacity: 1;
+        }
+        .lightbox-content {
+            position: relative;
+            max-width: 90vw;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .lightbox img { 
+            max-width: 100%; 
+            max-height: 80vh; 
+            border-radius: 16px; 
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+        }
+        .lightbox.open img {
+            transform: scale(1);
+        }
+        .lightbox-close { 
+            position: absolute; 
+            top: -60px; 
+            right: 0; 
+            background: rgba(255,255,255,0.2); 
+            color: white; 
+            border: none; 
+            width: 50px; 
+            height: 50px; 
+            border-radius: 50%; 
+            display: grid; 
+            place-items: center; 
+            font-size: 1.2rem; 
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        .lightbox-close:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.1);
+        }
+        .lightbox-caption { 
+            margin-top: 1rem;
+            color: white; 
+            background: rgba(0,0,0,0.7); 
+            padding: 0.8rem 1.5rem; 
+            border-radius: 25px; 
+            font-weight: 600;
+            font-size: 1.1rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        .lightbox-nav:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-50%) scale(1.1);
+        }
+        .lightbox-prev { left: -70px; }
+        .lightbox-next { right: -70px; }
+
+        /* Loading animation */
+        .gallery-loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--blue-100);
+            border-top: 4px solid var(--blue-500);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive design */
+        @media (max-width: 1024px) { 
+            .gallery-grid { grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+            .lightbox-nav { display: none; }
+        }
+        @media (max-width: 800px) { 
+            .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+            .page-hero { padding: 3rem 0 2rem; }
+        }
+        @media (max-width: 520px) { 
+            .gallery-grid { grid-template-columns: 1fr; gap: 1rem; }
+            .gallery-controls { justify-content: center; }
+            .lightbox img { max-height: 70vh; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <div class="logo-container">
+                    <img class="logo-img" src="logo.jpg" alt="Dominion City Uganda logo">
+                    <h2>Dominion City Uganda</h2>
+                </div>
+            </div>
+            <ul class="nav-menu-desktop">
+                <li class="nav-item"><a href="index.html#about" class="nav-link">About Us</a></li>
+                <li class="nav-item"><a href="index.html#services" class="nav-link">Services</a></li>
+                <li class="nav-item"><a href="index.html#sermons" class="nav-link">Sermons</a></li>
+                <li class="nav-item"><a href="index.html#ministries" class="nav-link">Ministries</a></li>
+                <li class="nav-item"><a href="index.html#branches" class="nav-link">Branches</a></li>
+                <li class="nav-item"><a href="index.html#events" class="nav-link">Events</a></li>
+                <li class="nav-item"><a href="index.html#resources" class="nav-link">Resources</a></li>
+                <li class="nav-item"><a href="index.html#get-involved" class="nav-link">Get Involved</a></li>
+                <li class="nav-item"><a href="index.html#contact" class="nav-link">Contact Us</a></li>
+                <li class="nav-item"><a href="gallery.html" class="nav-link">Gallery</a></li>
+            </ul>
+            <button class="menu-toggle-btn"><i class="fas fa-bars"></i></button>
+        </div>
+        <ul class="nav-menu-mobile">
+            <li class="nav-item"><a href="index.html#home" class="nav-link">Home</a></li>
+            <li class="nav-item"><a href="index.html#about" class="nav-link">About Us</a></li>
+            <li class="nav-item"><a href="index.html#services" class="nav-link">Services</a></li>
+            <li class="nav-item"><a href="index.html#sermons" class="nav-link">Sermons</a></li>
+            <li class="nav-item"><a href="index.html#ministries" class="nav-link">Ministries</a></li>
+            <li class="nav-item"><a href="index.html#branches" class="nav-link">Branches</a></li>
+            <li class="nav-item"><a href="index.html#events" class="nav-link">Events</a></li>
+            <li class="nav-item"><a href="index.html#resources" class="nav-link">Resources</a></li>
+            <li class="nav-item"><a href="index.html#get-involved" class="nav-link">Get Involved</a></li>
+            <li class="nav-item"><a href="index.html#contact" class="nav-link">Contact</a></li>
+            <li class="nav-item"><a href="gallery.html" class="nav-link">Gallery</a></li>
+        </ul>
+    </nav>
+
+    <header class="page-hero">
+        <div class="container">
+            <div class="breadcrumbs"><a href="index.html#home">Home</a> / Gallery</div>
+            <h1 class="page-title">Gallery</h1>
+            <p>Moments from our services, events, and community life.</p>
+            <div class="gallery-controls">
+                <button class="btn btn-secondary btn-sm" data-filter="all">All</button>
+                <button class="btn btn-secondary btn-sm" data-filter="services">Services</button>
+                <button class="btn btn-secondary btn-sm" data-filter="events">Events</button>
+                <button class="btn btn-secondary btn-sm" data-filter="outreach">Outreach</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="section">
+        <div class="container">
+            <div class="gallery-grid" id="galleryGrid">
+                <!-- Sample items using home-hero as placeholder -->
+                <figure class="gallery-item" data-category="services">
+                    <img class="gallery-thumb" src="home-hero.jpg" alt="Worship service" loading="lazy">
+                    <figcaption class="gallery-caption">Worship Service</figcaption>
+                    <div class="gallery-overlay">
+                        <i class="fas fa-search-plus"></i>
+                    </div>
+                </figure>
+                <figure class="gallery-item" data-category="events">
+                    <img class="gallery-thumb" src="home-hero.jpg" alt="Youth conference" loading="lazy">
+                    <figcaption class="gallery-caption">Youth Conference</figcaption>
+                    <div class="gallery-overlay">
+                        <i class="fas fa-search-plus"></i>
+                    </div>
+                </figure>
+                <figure class="gallery-item" data-category="outreach">
+                    <img class="gallery-thumb" src="home-hero.jpg" alt="Community outreach" loading="lazy">
+                    <figcaption class="gallery-caption">Community Outreach</figcaption>
+                    <div class="gallery-overlay">
+                        <i class="fas fa-search-plus"></i>
+                    </div>
+                </figure>
+                <figure class="gallery-item" data-category="events">
+                    <img class="gallery-thumb" src="home-hero.jpg" alt="Christmas celebration" loading="lazy">
+                    <figcaption class="gallery-caption">Christmas Celebration</figcaption>
+                    <div class="gallery-overlay">
+                        <i class="fas fa-search-plus"></i>
+                    </div>
+                </figure>
+                <figure class="gallery-item" data-category="services">
+                    <img class="gallery-thumb" src="home-hero.jpg" alt="Sunday service" loading="lazy">
+                    <figcaption class="gallery-caption">Sunday Service</figcaption>
+                    <div class="gallery-overlay">
+                        <i class="fas fa-search-plus"></i>
+                    </div>
+                </figure>
+                <figure class="gallery-item" data-category="outreach">
+                    <img class="gallery-thumb" src="home-hero.jpg" alt="Mission trip" loading="lazy">
+                    <figcaption class="gallery-caption">Mission Trip</figcaption>
+                    <div class="gallery-overlay">
+                        <i class="fas fa-search-plus"></i>
+                    </div>
+                </figure>
+                <figure class="gallery-item" data-category="events">
+                    <img class="gallery-thumb" src="home-hero.jpg" alt="Prayer meeting" loading="lazy">
+                    <figcaption class="gallery-caption">Prayer Meeting</figcaption>
+                    <div class="gallery-overlay">
+                        <i class="fas fa-search-plus"></i>
+                    </div>
+                </figure>
+                <figure class="gallery-item" data-category="services">
+                    <img class="gallery-thumb" src="home-hero.jpg" alt="Baptism service" loading="lazy">
+                    <figcaption class="gallery-caption">Baptism Service</figcaption>
+                    <div class="gallery-overlay">
+                        <i class="fas fa-search-plus"></i>
+                    </div>
+                </figure>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Dominion City Uganda</h3>
+                    <p>Raising leaders that transform society through Christ's love and spreading the gospel across Uganda and beyond.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-x-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="index.html#about">About Us</a></li>
+                        <li><a href="index.html#services">Services</a></li>
+                        <li><a href="index.html#ministries">Ministries</a></li>
+                        <li><a href="index.html#branches">Branches</a></li>
+                        <li><a href="index.html#events">Events</a></li>
+                        <li><a href="gallery.html">Gallery</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Ministries</h4>
+                    <ul>
+                        <li><a href="index.html#children-ministry">Children's Ministry</a></li>
+                        <li><a href="index.html#youth-ministry">Youth Ministry</a></li>
+                        <li><a href="index.html#campus-ministry">Campus Ministry</a></li>
+                        <li><a href="index.html#mountains-influence">Mountains of Influence</a></li>
+                        <li><a href="index.html#outreach-missions">Outreach & Missions</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact Info</h4>
+                    <ul>
+                        <li><i class="fas fa-map-marker-alt"></i> Kampala, Uganda</li>
+                        <li><i class="fas fa-phone"></i> +256 XXX XXX XXX</li>
+                        <li><i class="fas fa-envelope"></i> info@dominioncityuganda.org</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Dominion City Uganda. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+    // Enhanced Gallery Functionality
+    (function() {
+        const menuToggleBtn = document.querySelector('.menu-toggle-btn');
+        const mobileMenu = document.querySelector('.nav-menu-mobile');
+        if (menuToggleBtn && mobileMenu) {
+            menuToggleBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('open');
+                const icon = menuToggleBtn.querySelector('i');
+                icon.className = mobileMenu.classList.contains('open') ? 'fas fa-times' : 'fas fa-bars';
+            });
+        }
+
+        // Enhanced filter functionality with animations
+        const filterButtons = document.querySelectorAll('[data-filter]');
+        const items = document.querySelectorAll('.gallery-item');
+        let currentFilter = 'all';
+        
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const cat = btn.getAttribute('data-filter');
+                
+                // Update active button
+                filterButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                // Animate items
+                items.forEach((item, index) => {
+                    const show = cat === 'all' || item.getAttribute('data-category') === cat;
+                    
+                    if (show) {
+                        item.style.display = '';
+                        item.style.opacity = '0';
+                        item.style.transform = 'translateY(20px)';
+                        
+                        setTimeout(() => {
+                            item.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                            item.style.opacity = '1';
+                            item.style.transform = 'translateY(0)';
+                        }, index * 50);
+                    } else {
+                        item.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                        item.style.opacity = '0';
+                        item.style.transform = 'translateY(-20px)';
+                        
+                        setTimeout(() => {
+                            item.style.display = 'none';
+                        }, 300);
+                    }
+                });
+                
+                currentFilter = cat;
+            });
+        });
+
+        // Initialize with 'All' active
+        filterButtons[0].classList.add('active');
+
+        // Enhanced Lightbox with navigation
+        const lightbox = document.createElement('div');
+        lightbox.className = 'lightbox';
+        lightbox.innerHTML = `
+            <div class="lightbox-content">
+                <button class="lightbox-close" aria-label="Close"><i class="fas fa-times"></i></button>
+                <button class="lightbox-nav lightbox-prev" aria-label="Previous"><i class="fas fa-chevron-left"></i></button>
+                <button class="lightbox-nav lightbox-next" aria-label="Next"><i class="fas fa-chevron-right"></i></button>
+                <img alt="">
+                <div class="lightbox-caption"></div>
+            </div>
+        `;
+        document.body.appendChild(lightbox);
+        
+        const lbImg = lightbox.querySelector('img');
+        const lbCaption = lightbox.querySelector('.lightbox-caption');
+        const lbClose = lightbox.querySelector('.lightbox-close');
+        const lbPrev = lightbox.querySelector('.lightbox-prev');
+        const lbNext = lightbox.querySelector('.lightbox-next');
+        
+        let currentImageIndex = 0;
+        let visibleItems = Array.from(items);
+        
+        function updateVisibleItems() {
+            visibleItems = Array.from(items).filter(item => {
+                const cat = item.getAttribute('data-category');
+                return currentFilter === 'all' || cat === currentFilter;
+            });
+        }
+        
+        function showImage(index) {
+            if (visibleItems.length === 0) return;
+            
+            const item = visibleItems[index];
+            const img = item.querySelector('.gallery-thumb');
+            const caption = item.querySelector('.gallery-caption');
+            
+            lbImg.src = img.src;
+            lbImg.alt = img.alt;
+            lbCaption.textContent = caption?.textContent || '';
+            
+            // Update navigation visibility
+            lbPrev.style.display = visibleItems.length > 1 ? 'grid' : 'none';
+            lbNext.style.display = visibleItems.length > 1 ? 'grid' : 'none';
+        }
+        
+        function openLightbox(index) {
+            updateVisibleItems();
+            currentImageIndex = index;
+            showImage(currentImageIndex);
+            lightbox.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeLightbox() {
+            lightbox.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+        
+        function nextImage() {
+            currentImageIndex = (currentImageIndex + 1) % visibleItems.length;
+            showImage(currentImageIndex);
+        }
+        
+        function prevImage() {
+            currentImageIndex = (currentImageIndex - 1 + visibleItems.length) % visibleItems.length;
+            showImage(currentImageIndex);
+        }
+        
+        // Event listeners
+        lbClose.addEventListener('click', closeLightbox);
+        lbNext.addEventListener('click', nextImage);
+        lbPrev.addEventListener('click', prevImage);
+        
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLightbox();
+        });
+        
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (!lightbox.classList.contains('open')) return;
+            
+            switch(e.key) {
+                case 'Escape':
+                    closeLightbox();
+                    break;
+                case 'ArrowRight':
+                    nextImage();
+                    break;
+                case 'ArrowLeft':
+                    prevImage();
+                    break;
+            }
+        });
+        
+        // Gallery item click handler
+        document.getElementById('galleryGrid').addEventListener('click', (e) => {
+            const item = e.target.closest('.gallery-item');
+            if (!item) return;
+            
+            updateVisibleItems();
+            const index = visibleItems.indexOf(item);
+            if (index !== -1) {
+                openLightbox(index);
+            }
+        });
+        
+        // Smooth scroll for page load
+        window.addEventListener('load', () => {
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.5s ease';
+            setTimeout(() => {
+                document.body.style.opacity = '1';
+            }, 100);
+        });
+    })();
+    </script>
+</body>
+</html>
+
+
